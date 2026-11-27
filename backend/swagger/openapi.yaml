@@ -1,0 +1,459 @@
+openapi: 3.0.3
+info:
+  title: University Course Management API
+  version: 2.0.0
+  description: 'Их сургуулийн хичээлийн удирдлагын REST API'
+servers: [{url: /, description: Одоогийн сервер (Swagger UI нээгдсэн хаяг)}]
+tags:
+- {name: Health, description: API ажиллаж байгаа эсэх}
+- {name: Auth, description: 'Бүртгэл, нэвтрэлт'}
+- {name: Students, description: Оюутан}
+- {name: Courses, description: Хичээл}
+- {name: Departments, description: Тэнхим}
+- {name: Teachers, description: Багш}
+- {name: Rooms, description: Анги}
+security: [{bearerAuth: []}]
+paths:
+  /: {get: {tags: [Health], summary: API-ийн мэдээлэл, security: [], responses: {'200': {description: OK}}}}
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Шинэ хэрэглэгч бүртгэх (үргэлж student эрхтэй)
+      security: []
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Credentials'}, example: {username: student2, password: Student123!}}}}
+      responses:
+        '201': {description: Бүртгэгдлээ, content: {application/json: {schema: {$ref: '#/components/schemas/UserPublic'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '409': {description: Username аль хэдийн бүртгэлтэй}
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Нэвтэрч JWT token авах
+      security: []
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Credentials'}, example: {username: admin, password: Admin123!}}}}
+      responses:
+        '200': {description: Token буцаана, content: {application/json: {schema: {$ref: '#/components/schemas/LoginResponse'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {description: Нэвтрэх нэр эсвэл нууц үг буруу}
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Token хүчинтэй эсэхийг шалгах, өөрийн мэдээлэл авах
+      responses: {'200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/TokenUser'}}}}, '401': {$ref: '#/components/responses/Unauthorized'}}
+  /students:
+    get:
+      tags: [Students]
+      summary: Бүх оюутны жагсаалт
+      parameters: [{name: search, in: query, required: false, schema: {type: string, example: Suv}, description: firstName-ээр хайх}]
+      responses: {'200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Student'}}}}}, '401': {$ref: '#/components/responses/Unauthorized'}}
+    post:
+      tags: [Students]
+      summary: 'Шинээр нэмэх (эрх: admin, teacher)'
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/StudentInput'}, example: {firstName: Suvd, lastName: Bolor, email: suvd@example.com}}}}
+      responses:
+        '201': {description: Үүслээ, content: {application/json: {schema: {$ref: '#/components/schemas/Student'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /students/{id}:
+    get:
+      tags: [Students]
+      summary: Нэг бичлэгийг id-гаар авах
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/Student'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Students]
+      summary: 'Бүхэлд нь солих (эрх: admin, teacher)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/StudentInput'}, example: {firstName: Suvd, lastName: Bolor, email: suvd@example.com}}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Student'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Students]
+      summary: 'Хэсэгчлэн засах (эрх: admin, teacher)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/StudentPatch'}, example: {firstName: Suvd}}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Student'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Students]
+      summary: 'Устгах (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Устгагдлаа}, '401': {$ref: '#/components/responses/Unauthorized'}, '403': {$ref: '#/components/responses/Forbidden'}, '404': {$ref: '#/components/responses/NotFound'}}
+  /courses:
+    get:
+      tags: [Courses]
+      summary: Бүх хичээлийн жагсаалт
+      parameters:
+      - {name: credits, in: query, required: false, schema: {type: integer, example: 3}, description: Кредитээр шүүх}
+      - {name: code, in: query, required: false, schema: {type: string, example: M.SW322}, description: Хичээлийн кодоор шүүх}
+      responses: {'200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Course'}}}}}, '401': {$ref: '#/components/responses/Unauthorized'}}
+    post:
+      tags: [Courses]
+      summary: 'Шинээр нэмэх (эрх: admin, teacher)'
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/CourseInput'}, example: {code: M.SW322, name: Web system, credits: 3, departmentId: 1, teacherId: 1, roomId: 1}}}
+      responses:
+        '201': {description: Үүслээ, content: {application/json: {schema: {$ref: '#/components/schemas/Course'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /courses/{id}:
+    get:
+      tags: [Courses]
+      summary: Нэг бичлэгийг id-гаар авах
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/Course'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Courses]
+      summary: 'Бүхэлд нь солих (эрх: admin, teacher)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/CourseInput'}, example: {code: M.SW322, name: Web system, credits: 3, departmentId: 1, teacherId: 1, roomId: 1}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Course'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Courses]
+      summary: 'Хэсэгчлэн засах (эрх: admin, teacher)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CoursePatch'}, example: {code: M.SW322}}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Course'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Courses]
+      summary: 'Устгах (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'204': {description: Устгагдлаа}, '401': {$ref: '#/components/responses/Unauthorized'}, '403': {$ref: '#/components/responses/Forbidden'}, '404': {$ref: '#/components/responses/NotFound'}}
+  /courses/{id}/teacher:
+    get:
+      tags: [Courses]
+      summary: Хичээлийн багш
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/Teacher'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /courses/{id}/room:
+    get:
+      tags: [Courses]
+      summary: Хичээлийн танхим
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /courses/{id}/department:
+    get:
+      tags: [Courses]
+      summary: Хичээлийн тэнхим
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/Department'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /departments:
+    get:
+      tags: [Departments]
+      summary: Бүх тэнхимийн жагсаалт
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Department'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Departments]
+      summary: 'Шинээр нэмэх (эрх: admin)'
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/DepartmentInput'}, example: {code: IT, name: Informatics}}}}
+      responses:
+        '201': {description: Үүслээ, content: {application/json: {schema: {$ref: '#/components/schemas/Department'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /departments/{id}:
+    get:
+      tags: [Departments]
+      summary: Нэг бичлэгийг id-гаар авах
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/Department'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Departments]
+      summary: 'Бүхэлд нь солих (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/DepartmentInput'}, example: {code: IT, name: Informatics}}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Department'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Departments]
+      summary: 'Хэсэгчлэн засах (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/DepartmentPatch'}, example: {code: IT}}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Department'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Departments]
+      summary: 'Устгах (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'204': {description: Устгагдлаа}, '401': {$ref: '#/components/responses/Unauthorized'}, '403': {$ref: '#/components/responses/Forbidden'}, '404': {$ref: '#/components/responses/NotFound'}}
+  /departments/{id}/teachers:
+    get:
+      tags: [Departments]
+      summary: Тэнхимийн багш нар
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Teacher'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /departments/{id}/courses:
+    get:
+      tags: [Departments]
+      summary: Тэнхимийн хичээлүүд
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Course'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /teachers:
+    get:
+      tags: [Teachers]
+      summary: Бүх багшийн жагсаалт
+      responses: {'200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Teacher'}}}}}, '401': {$ref: '#/components/responses/Unauthorized'}}
+    post:
+      tags: [Teachers]
+      summary: 'Шинээр нэмэх (эрх: admin)'
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/TeacherInput'}, example: {firstName: Ulambayar, lastName: Turtogtokh, email: ulambayar@msue.edu.mn, departmentId: 1}}}
+      responses:
+        '201': {description: Үүслээ, content: {application/json: {schema: {$ref: '#/components/schemas/Teacher'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /teachers/{id}:
+    get:
+      tags: [Teachers]
+      summary: Нэг бичлэгийг id-гаар авах
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/Teacher'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Teachers]
+      summary: 'Бүхэлд нь солих (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/TeacherInput'}, example: {firstName: Ulambayar, lastName: Turtogtokh, email: ulambayar@msue.edu.mn, departmentId: 1}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Teacher'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Teachers]
+      summary: 'Хэсэгчлэн засах (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TeacherPatch'}, example: {firstName: Ulambayar}}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Teacher'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Teachers]
+      summary: 'Устгах (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'204': {description: Устгагдлаа}, '401': {$ref: '#/components/responses/Unauthorized'}, '403': {$ref: '#/components/responses/Forbidden'}, '404': {$ref: '#/components/responses/NotFound'}}
+  /teachers/{id}/courses:
+    get:
+      tags: [Teachers]
+      summary: Багшийн заадаг хичээлүүд
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Course'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /rooms:
+    get:
+      tags: [Rooms]
+      summary: Бүх танхимын жагсаалт
+      parameters:
+      - {name: building, in: query, required: false, schema: {type: string, example: '2'}, description: Байраар шүүх}
+      - {name: minCapacity, in: query, required: false, schema: {type: integer, example: 40}, description: Хамгийн бага багтаамж}
+      responses: {'200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Room'}}}}}, '401': {$ref: '#/components/responses/Unauthorized'}}
+    post:
+      tags: [Rooms]
+      summary: 'Шинээр нэмэх (эрх: admin)'
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RoomInput'}, example: {code: '2201', building: '2', capacity: 35}}}}
+      responses:
+        '201': {description: Үүслээ, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /rooms/{id}:
+    get:
+      tags: [Rooms]
+      summary: Нэг бичлэгийг id-гаар авах
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Rooms]
+      summary: 'Бүхэлд нь солих (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RoomInput'}, example: {code: '2201', building: '2', capacity: 35}}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [Rooms]
+      summary: 'Хэсэгчлэн засах (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RoomPatch'}, example: {code: '2201'}}}}
+      responses:
+        '200': {description: Засагдлаа, content: {application/json: {schema: {$ref: '#/components/schemas/Room'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Rooms]
+      summary: 'Устгах (эрх: admin)'
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'204': {description: Устгагдлаа}, '401': {$ref: '#/components/responses/Unauthorized'}, '403': {$ref: '#/components/responses/Forbidden'}, '404': {$ref: '#/components/responses/NotFound'}}
+  /rooms/{id}/courses:
+    get:
+      tags: [Rooms]
+      summary: Танхимд орох хичээлүүд
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Амжилттай, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Course'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+components:
+  parameters: {Id: {name: id, in: path, required: true, schema: {type: integer, example: 1}, description: Бичлэгийн тоон id}}
+  securitySchemes: {bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}}
+  schemas:
+    Credentials: {type: object, properties: {username: {type: string, example: admin}, password: {type: string, example: Admin123!}}, required: [username, password]}
+    UserPublic:
+      type: object
+      properties: {id: {type: integer, example: 4}, username: {type: string, example: student2}, role: {type: string, enum: [admin, teacher, student], example: student}}
+    LoginResponse: {type: object, properties: {token: {type: string, example: eyJhbGciOiJIUzI1NiIs...}, user: {$ref: '#/components/schemas/UserPublic'}}}
+    TokenUser: {type: object, properties: {id: {type: string, example: '1'}, username: {type: string, example: admin}, role: {type: string, example: admin}}}
+    Student:
+      type: object
+      properties: {id: {type: integer, example: 1}, firstName: {type: string, example: Suvd}, lastName: {type: string, example: Bolor}, email: {type: string, example: suvd@example.com}}
+    StudentInput:
+      type: object
+      properties: {firstName: {type: string, example: Suvd}, lastName: {type: string, example: Bolor}, email: {type: string, example: suvd@example.com}}
+      required: [firstName, lastName, email]
+    StudentPatch: {type: object, properties: {firstName: {type: string, example: Suvd}, lastName: {type: string, example: Bolor}, email: {type: string, example: suvd@example.com}}}
+    Course:
+      type: object
+      properties:
+        id: {type: integer, example: 1}
+        code: {type: string, example: M.SW322}
+        name: {type: string, example: Web system}
+        credits: {type: integer, example: 3}
+        departmentId: {type: integer, example: 1}
+        teacherId: {type: integer, example: 1}
+        roomId: {type: integer, example: 1}
+    CourseInput:
+      type: object
+      properties:
+        code: {type: string, example: M.SW322}
+        name: {type: string, example: Web system}
+        credits: {type: integer, example: 3}
+        departmentId: {type: integer, example: 1}
+        teacherId: {type: integer, example: 1}
+        roomId: {type: integer, example: 1}
+      required: [code, name, credits]
+    CoursePatch:
+      type: object
+      properties:
+        code: {type: string, example: M.SW322}
+        name: {type: string, example: Web system}
+        credits: {type: integer, example: 3}
+        departmentId: {type: integer, example: 1}
+        teacherId: {type: integer, example: 1}
+        roomId: {type: integer, example: 1}
+    Department: {type: object, properties: {id: {type: integer, example: 1}, code: {type: string, example: IT}, name: {type: string, example: Informatics}}}
+    DepartmentInput: {type: object, properties: {code: {type: string, example: IT}, name: {type: string, example: Informatics}}, required: [code, name]}
+    DepartmentPatch: {type: object, properties: {code: {type: string, example: IT}, name: {type: string, example: Informatics}}}
+    Teacher:
+      type: object
+      properties:
+        id: {type: integer, example: 1}
+        firstName: {type: string, example: Ulambayar}
+        lastName: {type: string, example: Turtogtokh}
+        email: {type: string, example: ulambayar@msue.edu.mn}
+        departmentId: {type: integer, example: 1}
+    TeacherInput:
+      type: object
+      properties:
+        firstName: {type: string, example: Ulambayar}
+        lastName: {type: string, example: Turtogtokh}
+        email: {type: string, example: ulambayar@msue.edu.mn}
+        departmentId: {type: integer, example: 1}
+      required: [firstName, lastName, email, departmentId]
+    TeacherPatch:
+      type: object
+      properties:
+        firstName: {type: string, example: Ulambayar}
+        lastName: {type: string, example: Turtogtokh}
+        email: {type: string, example: ulambayar@msue.edu.mn}
+        departmentId: {type: integer, example: 1}
+    Room:
+      type: object
+      properties: {id: {type: integer, example: 1}, code: {type: string, example: '2201'}, building: {type: string, example: '2'}, capacity: {type: integer, example: 35}}
+    RoomInput:
+      type: object
+      properties: {code: {type: string, example: '2201'}, building: {type: string, example: '2'}, capacity: {type: integer, example: 35}}
+      required: [code, building, capacity]
+    RoomPatch: {type: object, properties: {code: {type: string, example: '2201'}, building: {type: string, example: '2'}, capacity: {type: integer, example: 35}}}
+    Error: {type: object, properties: {message: {type: string, example: Алдааны мэдээлэл}}}
+  responses:
+    BadRequest: {description: Буруу эсвэл дутуу өгөгдөл, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Unauthorized: {description: Нэвтрээгүй эсвэл token хүчингүй, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Forbidden: {description: Энэ үйлдэл хийх эрх байхгүй, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    NotFound: {description: Олдсонгүй, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}

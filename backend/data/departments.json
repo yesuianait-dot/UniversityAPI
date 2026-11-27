@@ -1,0 +1,22 @@
+[
+  { 
+    "id": 1, 
+    "code": "IT", 
+    "name": "Informatics" 
+  },
+  {
+    "id": 2, 
+    "code": "MA", 
+    "name": "Mathematics" 
+  },
+  {
+    "id": 3, 
+    "code": "Ho", 
+    "name": "Hogjim" 
+  },
+  {
+    "id": 4, 
+    "code": "Al", 
+    "name": "Algoritm" 
+  }
+]

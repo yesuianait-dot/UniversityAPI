@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "code": "M.SW322",
+    "name": "Web system",
+    "credits": 3,
+    "departmentId": 1,
+    "teacherId": 1,
+    "roomId": 1
+  },
+  {
+    "id": 2,
+    "code": "M.SW317",
+    "name": "Computer modelling",
+    "credits": 3,
+    "departmentId": 1,
+    "teacherId": 2,
+    "roomId": 2
+  },
+  {
+    "id": 3,
+    "code": "M.SW315",
+    "name": "Hogjim",
+    "credits": 3,
+    "departmentId": 1,
+    "teacherId": 3,
+    "roomId": 3
+  },
+  {
+    "id": 4,
+    "code": "M.SW315",
+    "name": "Database",
+    "credits": 3,
+    "departmentId": 2,
+    "teacherId": 5,
+    "roomId": 1
+  },
+  {
+    "id": 5,
+    "code": "M.SW315",
+    "name": "Algoritm",
+    "credits": 3,
+    "departmentId": 1,
+    "teacherId": 4,
+    "roomId": 3
+  },
+  {
+    "id": 6,
+    "code": "MS234",
+    "name": " uynaa",
+    "credits": 3,
+    "departmentId": 3,
+    "teacherId": 4,
+    "roomId": 1
+  }
+]

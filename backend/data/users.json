@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "passwordHash": "$2b$10$6OeDYT9prMMZ5kJiVpNs2.I1ioNv4117Ms4ycdKcwkkTeg4E5Eiqa",
+    "role": "admin"
+  },
+  {
+    "id": 2,
+    "username": "teacher1",
+    "passwordHash": "$2b$10$30CD7JWS79CyB8NRFFfZOenoKUi9mtYo0ojspHiZr53kSwYRBXrOG",
+    "role": "teacher"
+  },
+  {
+    "id": 3,
+    "username": "student1",
+    "passwordHash": "$2b$10$kQ7M2GJabH2dX7BydX.66uxQD1NHdlN1guaJ/lvtbwJkdwQ0wVZ5G",
+    "role": "student"
+  },
+  {
+    "id": 4,
+    "username": "Nadia",
+    "passwordHash": "$2b$10$5U9XcGKO013vhLM/q1aVt.TrpS8rRC/AClyrPtiCe8zHRHQpf1UpK",
+    "role": "student"
+  }
+]

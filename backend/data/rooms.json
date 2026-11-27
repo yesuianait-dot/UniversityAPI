@@ -1,0 +1,20 @@
+[
+  { 
+    "id": 1, 
+    "code": "2201", 
+    "building": "2", 
+    "capacity": 35 
+  },
+  { 
+    "id": 2, 
+    "code": "2202", 
+    "building": "2", 
+    "capacity": 35 
+  },
+  { 
+    "id": 3, 
+    "code": "12601", 
+    "building": "12", 
+    "capacity": 50 
+  }
+]

@@ -1,0 +1,32 @@
+[
+   {
+    "id": 1,
+    "firstName": "Suvd",
+    "lastName": "Bolor",
+    "email": "suvda@example.com"
+  },
+  {
+    "id": 2,
+    "firstName": "Bolor",
+    "lastName": "Chinbat",
+    "email": "chboloroo@example.com"
+  },
+  {
+    "id": 3,
+    "firstName": "Tulga",
+    "lastName": "Bataa",
+    "email": "tulga12@gmail.com"
+  },
+  {
+    "id": 4,
+    "firstName": "Dorj",
+    "lastName": "Batbaatar",
+    "email": "b.dorj2@gmail.com"
+  },
+  {
+    "id": 5,
+    "firstName": "Baynaa",
+    "lastName": "Burmaa",
+    "email": "bayna022@gmail.com"
+  }
+]

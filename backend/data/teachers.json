@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "firstName": "Ulambayar",
+    "lastName": "Turtogtokh",
+    "email": "ulambayar@msue.edu.mn",
+    "departmentId": 1
+  },
+  {
+    "id": 2,
+    "firstName": "Urtnasan",
+    "lastName": "Gantogtokh",
+    "email": "urtnasan@msue.edu.mn",
+    "departmentId": 2
+  },
+  {
+    "id": 3,
+    "firstName": "Dolorjav",
+    "lastName": "Onor",
+    "email": "dolgorjav@msue.edu.mn",
+    "departmentId": 3
+  },
+  {
+    "id": 4,
+    "firstName": "Ochirhuu",
+    "lastName": "Suhbat",
+    "email": "ochiro@msue.edu.mn",
+    "departmentId": 1
+  },
+  {
+    "id": 5,
+    "firstName": "Bolbaatar",
+    "lastName": "Buynaa",
+    "email": "bboldba@msue.edu.mn",
+    "departmentId": 2
+  }
+]
