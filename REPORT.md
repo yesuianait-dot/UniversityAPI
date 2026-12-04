@@ -79,3 +79,5 @@ SSG хуудсыг build хийх үед нэг удаа, нэвтэрсэн х�
 - CORS: Frontend (3001) нь backend (3000) руу браузераас хандах тул `cors` нэмсэн.
 - SSR хуудас token-г localStorage-оос уншиж чадахгүй тул login-ий дараа HttpOnly cookie тавьдаг `/api/session` route нэмсэн.
 - ........
+
+
