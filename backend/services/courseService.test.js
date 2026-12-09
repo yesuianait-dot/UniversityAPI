@@ -61,4 +61,16 @@ describe("registerStudent", () => {
     await expect(registerStudent(repo, 1, undefined)).rejects.toThrow("шаардлагатай");
     expect(repo.findById).not.toHaveBeenCalled();
   });
+
+  test("7. studentIds талбаргүй хичээлд бүртгэх", async () => {
+    const repo = {
+      findById: jest.fn().mockResolvedValue({ id: 1, status: "open" }),
+      addStudent: jest.fn().mockResolvedValue(true)
+    };
+
+    const result = await registerStudent(repo, 1, 100);
+
+    expect(result.success).toBe(true);
+    expect(repo.addStudent).toHaveBeenCalledWith(1, 100);
+  });
 });
